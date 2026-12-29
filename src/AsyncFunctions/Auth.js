@@ -158,6 +158,23 @@ export const forgetPassword = (email) => async (dispatch) => {
   }
 };
 
+export const sendRegisterLink = (email) => async (dispatch) => {
+  try {
+    await axios.post(
+      `${API_BASE_URL}/ecommerce/customer/ecommerce-signup-email`,
+      { email },
+    );
+    setAlert("success", "Register link has been sent to your Email")(dispatch);
+    return true;
+  } catch (error) {
+    setAlert(
+      "error",
+      error?.response?.data?.error?.details || "Something went wrong!",
+    )(dispatch);
+    return false;
+  }
+};
+
 export const resetPassword =
   (password, confirmPassword, email, token) => async (dispatch) => {
     let body = {
@@ -227,6 +244,7 @@ export const register = (details) => async (dispatch) => {
     feinLicense,
     drivingLicense,
     voidCheck,
+    validateToken,
   } = details;
 
   const userDetails = {
@@ -284,16 +302,7 @@ export const register = (details) => async (dispatch) => {
     );
   voidCheck?.[0] &&
     bodyFormData.append("voidCheck", voidCheck?.[0], voidCheck?.[0]?.name);
-  let validateToken = "";
   try {
-    try {
-      const { data: tokenResponse } = await axios.post(
-        `${API_BASE_URL}/ecommerce/customer/validationToken`,
-        userDetails,
-      );
-      validateToken = tokenResponse?.result;
-    } catch (e) {}
-
     bodyFormData.append(
       "customerObj",
       JSON.stringify({
